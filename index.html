@@ -880,23 +880,6 @@
       background: rgba(113, 63, 18, 0.35);
     }
 
-    .btn-xlsx {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      color: #7dd3fc;
-      padding: 6px 13px;
-      border-radius: 8px;
-      font-size: 0.83rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .btn-xlsx:hover {
-      background: var(--accent);
-      color: #0b1120;
-    }
-
     .loader-banner {
       margin-top: 18px;
       padding: 16px 20px;
@@ -1677,7 +1660,6 @@
     </div>
     <div class="badge-group">
       <span id="dataStatusBadge" class="data-pill">Loading workbook…</span>
-      <button type="button" id="btnLoadXlsx" class="btn-xlsx">📂 Load / Reload .xlsx</button>
       <input type="file" id="xlsxFileInput" accept=".xlsx,.xls" style="display:none;" />
     </div>
   </div>
@@ -3232,7 +3214,6 @@
   fnSearch.addEventListener("input", renderFootnotesExplorer);
 
   const dataStatusBadge = document.getElementById("dataStatusBadge");
-  const btnLoadXlsx = document.getElementById("btnLoadXlsx");
   const btnBannerLoad = document.getElementById("btnBannerLoad");
   const xlsxFileInput = document.getElementById("xlsxFileInput");
   const loaderBanner = document.getElementById("loaderBanner");
@@ -3525,7 +3506,6 @@
     reader.readAsArrayBuffer(file);
   }
 
-  btnLoadXlsx.addEventListener("click", () => xlsxFileInput.click());
   btnBannerLoad.addEventListener("click", () => xlsxFileInput.click());
   xlsxFileInput.addEventListener("change", (e) => {
     loadLocalFile(e.target.files[0]);
