@@ -41,7 +41,7 @@ self.addEventListener("fetch", (event) => {
             }
             return response;
           })
-          .catch(() => cached || cache.match("./index.html", { ignoreSearch: true }));
+          .catch(() => cached || cache.match("./index-v13.html", { ignoreSearch: true }));
 
         return cached || networkFetch;
       })
