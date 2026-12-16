@@ -2096,10 +2096,196 @@
              justify-content: space-between;
              gap: 12px;
          }
+
+         /* =========================================================================
+        LOGIN GATE OVERLAY (Option 2 — Client-Side SHA-256)
+        ========================================================================= */
+         body.auth-locked .app-shell {
+             display: none;
+         }
+
+         .auth-overlay {
+             position: fixed;
+             inset: 0;
+             z-index: 10000;
+             background: radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.14), transparent 45%),
+                         radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.12), transparent 45%),
+                         var(--bg);
+             display: none;
+             align-items: center;
+             justify-content: center;
+             padding: 20px;
+         }
+
+         body.auth-locked .auth-overlay {
+             display: flex;
+         }
+
+         .auth-card {
+             width: 100%;
+             max-width: 410px;
+             background: var(--surface);
+             border: 1px solid var(--border);
+             border-radius: 16px;
+             padding: 32px 28px 28px;
+             box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+             text-align: center;
+         }
+
+         .auth-logo-wrap {
+             display: flex;
+             justify-content: center;
+             margin-bottom: 16px;
+         }
+
+         .auth-logo-badge {
+             width: 60px;
+             height: 60px;
+             border-radius: 15px;
+             background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+             color: #042f2e;
+             display: inline-flex;
+             align-items: center;
+             justify-content: center;
+             font-size: 1.55rem;
+             font-weight: 800;
+             letter-spacing: -0.02em;
+             box-shadow: 0 10px 26px rgba(14, 165, 233, 0.35);
+         }
+
+         .auth-logo-img {
+             max-height: 64px;
+             max-width: 220px;
+             object-fit: contain;
+         }
+
+         .auth-title {
+             font-size: 1.32rem;
+             font-weight: 800;
+             color: #ffffff;
+             letter-spacing: -0.02em;
+         }
+
+         .auth-subtitle {
+             font-size: 0.85rem;
+             color: var(--text-muted);
+             margin-top: 4px;
+             margin-bottom: 22px;
+         }
+
+         .auth-form {
+             display: flex;
+             flex-direction: column;
+             gap: 12px;
+             text-align: left;
+         }
+
+         .auth-field label {
+             display: block;
+             font-size: 0.76rem;
+             font-weight: 700;
+             text-transform: uppercase;
+             letter-spacing: 0.05em;
+             color: var(--text-muted);
+             margin-bottom: 5px;
+         }
+
+         .auth-field input {
+             width: 100%;
+             background: var(--bg);
+             border: 1px solid var(--border);
+             color: var(--text);
+             padding: 11px 13px;
+             border-radius: 8px;
+             font-size: 0.95rem;
+             outline: none;
+             transition: border-color 0.15s, box-shadow 0.15s;
+         }
+
+         .auth-field input:focus {
+             border-color: var(--accent);
+             box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+         }
+
+         .auth-submit {
+             margin-top: 6px;
+             width: 100%;
+             padding: 11px 18px;
+         }
+
+         .auth-error {
+             display: none;
+             margin-top: 10px;
+             padding: 9px 12px;
+             border-radius: 8px;
+             background: rgba(239, 68, 68, 0.12);
+             border: 1px solid rgba(239, 68, 68, 0.45);
+             color: #fca5a5;
+             font-size: 0.83rem;
+             text-align: left;
+         }
+
+         .auth-error.visible {
+             display: block;
+         }
+
+         .btn-logout {
+             width: 100%;
+             background: rgba(30, 41, 59, 0.85);
+             border: 1px solid var(--border);
+             color: #cbd5e1;
+             padding: 6px 10px;
+             border-radius: 7px;
+             font-size: 0.76rem;
+             font-weight: 600;
+             cursor: pointer;
+             transition: all 0.15s;
+             display: none;
+             align-items: center;
+             justify-content: center;
+             gap: 6px;
+         }
+
+         .btn-logout.visible {
+             display: inline-flex;
+         }
+
+         .btn-logout:hover {
+             border-color: #ef4444;
+             color: #fca5a5;
+         }
+
+         .sidebar.collapsed .btn-logout span.logout-text {
+             display: none;
+         }
     </style>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="./auth.js"></script>
 </head>
-<body>
+<body class="auth-locked">
+
+    <!-- LOGIN GATE OVERLAY -->
+    <div id="authOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+        <div class="auth-card">
+            <div class="auth-logo-wrap" id="authLogoWrap">
+                <span class="auth-logo-badge">RF</span>
+            </div>
+            <h2 class="auth-title" id="authTitle">Spectrum Allocation Viewer</h2>
+            <p class="auth-subtitle" id="authSubtitle">Authorized Access Required</p>
+            <form id="authForm" class="auth-form" autocomplete="off">
+                <div class="auth-field">
+                    <label for="authUser">Username</label>
+                    <input type="text" id="authUser" name="username" placeholder="Enter username" required autofocus />
+                </div>
+                <div class="auth-field">
+                    <label for="authPass">Password</label>
+                    <input type="password" id="authPass" name="password" placeholder="Enter password" required />
+                </div>
+                <button type="submit" class="btn-primary auth-submit">Sign In</button>
+            </form>
+            <div id="authError" class="auth-error" role="alert"></div>
+        </div>
+    </div>
 
     <div class="app-shell">
         <!-- COLLAPSIBLE LEFT NAVIGATION PANEL -->
@@ -2180,6 +2366,10 @@
                     <span>ITU RR 2024</span>
                     <span>ICAO 9718</span>
                 </div>
+                <button type="button" id="btnLogout" class="btn-logout" title="Sign out">
+                    <span aria-hidden="true">🔒</span>
+                    <span class="logout-text">Sign Out</span>
+                </button>
             </div>
         </aside>
 
@@ -4413,11 +4603,83 @@
             if (file) loadLocalFile(file);
           });
 
-          // Initialize initial view from URL hash if present
-          const initialHash = window.location.hash.replace(/^#/, "");
-          switchView(VIEW_META[initialHash] ? initialHash : APP_CONFIG.defaults.activeView, false);
-          syncUiFromConfig();
-          loadDefaultWorkbook();
+          // =========================================================================
+          // AUTHENTICATION GATE CONTROLLER (uses ./auth.js)
+          // =========================================================================
+          const authForm = document.getElementById("authForm");
+          const authUser = document.getElementById("authUser");
+          const authPass = document.getElementById("authPass");
+          const authError = document.getElementById("authError");
+          const authTitle = document.getElementById("authTitle");
+          const authSubtitle = document.getElementById("authSubtitle");
+          const authLogoWrap = document.getElementById("authLogoWrap");
+          const btnLogout = document.getElementById("btnLogout");
+          let appBooted = false;
+
+          function bootApp() {
+            document.body.classList.remove("auth-locked");
+            if (window.APP_AUTH && window.APP_AUTH.config && window.APP_AUTH.config.enabled) {
+              btnLogout.classList.add("visible");
+            }
+            if (!appBooted) {
+              appBooted = true;
+              const initialHash = window.location.hash.replace(/^#/, "");
+              switchView(VIEW_META[initialHash] ? initialHash : APP_CONFIG.defaults.activeView, false);
+              syncUiFromConfig();
+              loadDefaultWorkbook();
+            }
+          }
+
+          function initAuthGate() {
+            const auth = window.APP_AUTH;
+            if (!auth) {
+              authError.textContent = "Could not load auth.js. Ensure auth.js is in the same folder as index.html.";
+              authError.classList.add("visible");
+              return;
+            }
+            if (auth.config) {
+              if (auth.config.title) authTitle.textContent = auth.config.title;
+              if (auth.config.subtitle) authSubtitle.textContent = auth.config.subtitle;
+              if (auth.config.logoImageUrl) {
+                authLogoWrap.innerHTML = `<img src="${auth.config.logoImageUrl}" alt="Logo" class="auth-logo-img" />`;
+              } else if (auth.config.logoText) {
+                authLogoWrap.innerHTML = `<span class="auth-logo-badge">${auth.config.logoText}</span>`;
+              }
+            }
+
+            if (auth.isAuthenticated()) {
+              bootApp();
+              return;
+            }
+
+            authForm.addEventListener("submit", (ev) => {
+              ev.preventDefault();
+              authError.classList.remove("visible");
+              const u = authUser.value.trim();
+              const p = authPass.value;
+              if (auth.verify(u, p)) {
+                auth.setAuthenticated(u);
+                authPass.value = "";
+                bootApp();
+              } else {
+                authError.textContent = "Invalid username or password.";
+                authError.classList.add("visible");
+                authPass.value = "";
+                authPass.focus();
+              }
+            });
+          }
+
+          btnLogout.addEventListener("click", () => {
+            if (window.APP_AUTH) window.APP_AUTH.logout();
+            document.body.classList.add("auth-locked");
+            authError.classList.remove("visible");
+            authUser.value = "";
+            authPass.value = "";
+            authUser.focus();
+          });
+
+          initAuthGate();
     </script>
 </body>
 </html>
